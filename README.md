@@ -24,7 +24,7 @@ Proiectul include un prototip vizual și simularea unor funcționalități prin 
 
 Prototipul interfeței RoyalSpin:
 
-LINK (cand Roberto nu o sa mai dea acces de editat la toti)
+https://www.figma.com/design/WJYpjxrx8b0iBNAUmgftjX/Untitled?node-id=0-1&t=9aevBSzv4e4jvWMr-1
 
 ## 5. Tehnologii utilizate
 
