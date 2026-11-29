@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoyalSpin — Ruletă</title>
+<style>
+:root{--bg:#10071f;--panel:#21103d;--panel2:#2c1550;--purple:#7c2cff;--gold:#ffbd24;--text:#f7f1ff;--muted:#bdaed5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#35105a 0,#140824 48%,#090510 100%);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 5%;border-bottom:1px solid #57279b;background:#10071fcc}
+.logo{font-size:26px;font-weight:900}.logo span{color:var(--gold)}.balance{background:#2b1450;border:1px solid #783cff;border-radius:24px;padding:10px 18px;color:var(--gold);font-weight:bold}
+main{max-width:1200px;margin:28px auto;padding:0 18px}.hero{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}.hero h1{margin:0 0 8px;font-size:34px}.hero p{margin:0;color:var(--muted)}.tag{color:var(--gold);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(320px,1fr);gap:20px}
+.card{background:linear-gradient(145deg,#281246,#170a2b);border:1px solid #7134c7;border-radius:18px;padding:20px;box-shadow:0 0 22px #5d1bb533}
+.wheel-wrap{display:flex;justify-content:center;align-items:center;position:relative}.wheel-wrap canvas{width:min(100%,430px);height:auto;filter:drop-shadow(0 0 16px #8a27ff66)}.pointer{position:absolute;top:1%;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--gold);filter:drop-shadow(0 0 5px #ffbd24)}
+.result{font-size:20px;text-align:center;margin:12px 0;color:var(--gold);font-weight:bold;min-height:28px}
+h2{font-size:21px;margin:0 0 15px}.label{color:var(--muted);font-size:13px;margin:14px 0 8px}
+.chips,.bet-types{display:flex;flex-wrap:wrap;gap:8px}
+button{border:1px solid #6c35b4;background:#32175b;color:white;border-radius:12px;padding:11px 15px;font-weight:bold;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--gold);transform:translateY(-1px)}button.active{background:linear-gradient(135deg,#ffcf45,#f59b12);color:#241300;border-color:#ffe18a}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.number-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.number-grid button{padding:10px 0;border-radius:8px;font-size:14px}
+.red{background:#c7193c!important}.black{background:#170e26!important}.green{background:#087d50!important}
+.bet-types button{flex:1;min-width:95px}
+.primary{width:100%;margin-top:18px;background:linear-gradient(135deg,#ffd34b,#f59d12);color:#241300;border:0;padding:15px;font-size:16px;border-radius:14px}
+.info{display:flex;justify-content:space-between;gap:12px;margin-top:15px;color:var(--muted);font-size:13px}
+.history{margin-top:20px}.history-list{display:flex;flex-wrap:wrap;gap:8px}.history-item{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:bold;border:1px solid #ffffff33}
+.small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="logo">♛ Royal<span>Spin</span></div><div class="balance">Sold virtual: <span id="balance">1000</span> pts</div></header>
+<main>
+  <div class="hero"><div><div class="tag">ROYALSPIN • JOC DEMONSTRATIV</div><h1>Ruletă</h1><p>Încearcă ruleta europeană cu puncte virtuale.</p></div><div class="tag">0–36 • 37 numere</div></div>
+  <div class="layout">
+    <section class="card">
+      <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="600" height="600"></canvas></div>
+      <div class="result" id="result">Alege pariul și apasă „Învârte”</div>
+      <div class="history"><h2>Ultimele rezultate</h2><div class="history-list" id="history"><span class="small">Încă nu există runde.</span></div></div>
+    </section>
+    <section class="card">
+      <h2>Plasează pariul</h2>
+      <div class="label">Valoarea jetonului</div>
+      <div class="chips" id="chips">
+        <button data-chip="10" class="active">10 pts</button><button data-chip="25">25 pts</button><button data-chip="50">50 pts</button><button data-chip="100">100 pts</button>
+      </div>
+      <div class="label">Tipul pariului</div>
+      <div class="bet-types" id="betTypes">
+        <button data-type="red">Roșu</button><button data-type="black">Negru</button><button data-type="even">Par</button><button data-type="odd">Impar</button>
+      </div>
+      <div class="label">Sau selectează un număr (0–36)</div>
+      <div class="number-grid" id="numbers"></div>
+      <div class="info"><span>Pariu selectat:</span><strong id="selectedBet">Niciunul</strong></div>
+      <div class="info"><span>Miză:</span><strong id="stake">10 pts</strong></div>
+      <button class="primary" id="spin">🎡 Învârte ruleta</button>
+      <button id="clear" style="width:100%;margin-top:9px">Șterge selecția</button>
+      <p class="small">Punctele sunt virtuale și au valoare demonstrativă. Pariurile pe număr au plată 35:1; pariurile pe culoare/paritate au plată 1:1. La 0, pariurile pe culoare și paritate pierd.</p>
+    </section>
+  </div>
+</main>
+<script>
+const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const colorOf = n => n===0 ? "green" : RED.has(n) ? "red" : "black";
+const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+let balance=1000,chip=10,bet=null,busy=false,angle=0,history=[];
+const $=id=>document.getElementById(id);
+function drawWheel(rotation=angle){
+ const c=canvas.width/2,r=canvas.width*.45,inner=canvas.width*.28;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.save();ctx.translate(c,c);ctx.rotate(rotation);
+ const step=Math.PI*2/ORDER.length;
+ ORDER.forEach((n,i)=>{
+  const start=i*step-step/2,end=start+step;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,start,end);ctx.closePath();
+  ctx.fillStyle=colorOf(n)==="red"?"#c7193c":colorOf(n)==="green"?"#07834f":"#171020";ctx.fill();
+  ctx.strokeStyle="#ffd45a";ctx.lineWidth=2;ctx.stroke();
+  ctx.save();ctx.rotate(i*step);ctx.translate(r*.82,0);ctx.rotate(Math.PI/2);
+  ctx.fillStyle="#fff";ctx.font="bold 22px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,0,0);ctx.restore();
+ });
+ const grad=ctx.createRadialGradient(0,0,inner*.1,0,0,inner);grad.addColorStop(0,"#ffe08a");grad.addColorStop(.45,"#9a4c13");grad.addColorStop(1,"#2b0d22");
+ ctx.beginPath();ctx.arc(0,0,inner,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle="#ffcf48";ctx.lineWidth=8;ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,inner*.34,0,Math.PI*2);ctx.fillStyle="#32134b";ctx.fill();ctx.strokeStyle="#ffcf48";ctx.lineWidth=5;ctx.stroke();
+ ctx.restore();
+}
+function update(){
+ $("balance").textContent=balance;
+ $("stake").textContent=chip+" pts";
+ $("selectedBet").textContent=bet?bet.label:"Niciunul";
+ document.querySelectorAll("[data-chip]").forEach(b=>b.classList.toggle("active",+b.dataset.chip===chip));
+ document.querySelectorAll("[data-type]").forEach(b=>b.classList.toggle("active",bet?.type===b.dataset.type));
+ document.querySelectorAll("[data-number]").forEach(b=>b.classList.toggle("active",bet?.type==="number"&&+b.dataset.number===bet.value));
+ $("spin").disabled=busy||!bet||balance<chip;
+}
+function selectBet(type,value,label){bet={type,value,label};update()}
+document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{chip=+b.dataset.chip;update()});
+document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>selectBet(b.dataset.type,null,b.textContent));
+const nums=$("numbers");
+for(let n=0;n<=36;n++){
+ const b=document.createElement("button");b.textContent=n;b.dataset.number=n;b.className=colorOf(n);b.onclick=()=>selectBet("number",n,"Numărul "+n);nums.appendChild(b);
+}
+$("clear").onclick=()=>{bet=null;update()};
+function winningNumber(){
+ // Alege uniform un număr european de la 0 la 36.
+ return Math.floor(Math.random()*37);
+}
+function won(n){
+ if(!bet)return false;
+ if(bet.type==="number")return n===bet.value;
+ if(bet.type==="red")return colorOf(n)==="red";
+ if(bet.type==="black")return colorOf(n)==="black";
+ if(bet.type==="even")return n!==0&&n%2===0;
+ if(bet.type==="odd")return n%2===1;
+ return false;
+}
+function renderHistory(){
+ const h=$("history");h.innerHTML="";
+ history.slice(0,15).forEach(n=>{const s=document.createElement("span");s.className="history-item "+colorOf(n);s.textContent=n;h.appendChild(s)});
+ if(!history.length)h.innerHTML='<span class="small">Încă nu există runde.</span>';
+}
+$("spin").onclick=()=>{
+ if(busy||!bet||balance<chip)return;
+ busy=true;balance-=chip;update();$("result").textContent="Ruleta se învârte…";
+ const n=winningNumber(),idx=ORDER.indexOf(n),step=Math.PI*2/ORDER.length;
+ // Pointerul este sus; aliniază sectorul câștigător la poziția 12.
+ const start=angle;
+ const target=-Math.PI/2-idx*step; // centrul numărului câștigător ajunge sub indicator
+ const delta=((target-start)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+ const finish=start+delta+Math.PI*2*3,duration=3800,t0=performance.now();
+ function frame(now){
+  const p=Math.min(1,(now-t0)/duration),ease=1-Math.pow(1-p,4);
+  angle=start+(finish-start)*ease;drawWheel(angle);
+  if(p<1){requestAnimationFrame(frame);return}
+  const win=won(n);
+  if(win){const payout=bet.type==="number"?chip*36:chip*2;balance+=payout;$("result").textContent=`A ieșit ${n} — Ai câștigat ${payout} pts!`}
+  else $("result").textContent=`A ieșit ${n} (${colorOf(n)}) — Nu ai câștigat.`;
+  history.unshift(n);renderHistory();busy=false;update();
+ }
+ requestAnimationFrame(frame);
+};
+drawWheel();update();
+</script>
+</body>
+</html>
